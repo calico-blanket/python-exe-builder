@@ -49,7 +49,14 @@ set PROJECT_FULL_PATH=%CD%
 
 echo.
 echo === 2. 仮想環境の作成 ===
-python -m venv .venv
+REM pythonの代わりにpyを使用
+py -m venv .venv
+if errorlevel 1 (
+    echo エラー: 仮想環境の作成に失敗しました。
+    echo Pythonが正しくインストールされているか確認してください。
+    pause
+    exit /b 1
+)
 echo 仮想環境を作成しました: .venv
 
 echo.
@@ -60,11 +67,22 @@ echo 仮想環境をアクティベートしました
 echo.
 echo === 4. 基本パッケージのインストール ===
 pip install pyinstaller
+if errorlevel 1 (
+    echo エラー: PyInstallerのインストールに失敗しました。
+    pause
+    exit /b 1
+)
 echo PyInstallerをインストールしました
 
 echo.
 echo === 5. Pythonファイルのコピー ===
 copy "%PYTHON_FILE%" "%FILE_NAME%.py"
+if errorlevel 1 (
+    echo エラー: Pythonファイルのコピーに失敗しました。
+    echo ファイルパスを確認してください: %PYTHON_FILE%
+    pause
+    exit /b 1
+)
 echo Pythonファイルをコピーしました: %FILE_NAME%.py
 
 echo.
@@ -79,7 +97,11 @@ if "%ADDITIONAL_PACKAGES%"=="NONE" (
     echo 追加パッケージはインストールしません
 ) else (
     pip install %ADDITIONAL_PACKAGES%
-    echo 追加パッケージをインストールしました
+    if errorlevel 1 (
+        echo 警告: 一部のパッケージのインストールに失敗した可能性があります。
+    ) else (
+        echo 追加パッケージをインストールしました
+    )
 )
 
 REM アイコン変更の選択
@@ -133,6 +155,12 @@ echo === 9. 実行ファイルの作成 ===
 echo 実行コマンド: pyinstaller --noconsole %ICON_OPTION% %FORMAT_OPTION% --name=%PROJECT_NAME% %FILE_NAME%.py
 pyinstaller --noconsole %ICON_OPTION% %FORMAT_OPTION% --name=%PROJECT_NAME% %FILE_NAME%.py
 
+if errorlevel 1 (
+    echo エラー: 実行ファイルの作成に失敗しました。
+    pause
+    exit /b 1
+)
+
 REM onefile形式かどうかで出力メッセージを変更
 if "%IS_ONEFILE%"=="yes" (
     echo 実行ファイルを作成しました: dist\%PROJECT_NAME%.exe
@@ -158,6 +186,5 @@ if "%IS_ONEFILE%"=="yes" (
     echo 注意: フォルダー形式で作成されたため、dist\%PROJECT_NAME%フォルダ全体を配布する必要があります
 )
 echo.
-
 pause
 endlocal
